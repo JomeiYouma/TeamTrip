@@ -59,7 +59,6 @@ function showScreen(screenId) {
     document.getElementById(`screen-${screenId}`).classList.remove('hidden-screen');
     document.getElementById(`screen-${screenId}`).classList.add('fade-in');
     
-    // Update nav
     const codeDisplay = document.getElementById('game-code-display');
     if (screenId === 'home') {
         codeDisplay.classList.add('hidden');
@@ -153,7 +152,6 @@ function toggleCategory(catId, element) {
 
 // ==================== GAME CREATION ====================
 function createGame() {
-    // Validation
     if (gameState.players.length < 3) {
         document.getElementById('players-error').classList.remove('hidden');
         return;
@@ -167,13 +165,11 @@ function createGame() {
         return;
     }
     
-    // Generate code
     gameState.gameCode = Math.random().toString(36).substring(2, 6).toUpperCase();
     gameState.isHost = true;
     gameState.settings.timer = parseInt(document.getElementById('timer-setting').value);
     gameState.settings.rounds = parseInt(document.getElementById('rounds-setting').value);
     
-    // Initialize scores
     gameState.players.forEach(p => gameState.scores[p] = 0);
     
     saveToStorage();
@@ -278,7 +274,6 @@ function startGameFromLobby() {
 function startWritePhase() {
     showScreen('write');
     
-    // Update UI
     document.getElementById('write-round').textContent = gameState.currentRound;
     document.getElementById('write-total-rounds').textContent = gameState.settings.rounds;
     
@@ -295,12 +290,10 @@ function startWritePhase() {
     document.getElementById('current-category').textContent = catData.name;
     document.getElementById('category-hint').textContent = catData.hint;
     
-    // Reset input
     document.getElementById('association-input').value = '';
     document.getElementById('association-input').disabled = false;
     document.getElementById('write-waiting').classList.add('hidden');
     
-    // Start timer
     startTimer('write', gameState.settings.timer, () => {
         submitAssociation(true); // Auto-submit on timeout
     });
@@ -343,7 +336,6 @@ function submitAssociation(auto = false) {
     
     clearInterval(gameState.timerInterval);
     
-    // Save association
     const target = document.getElementById('target-name').textContent;
     const category = gameState.settings.categories.find(c => {
         const catData = gameState.gameData.categories.find(cd => cd.id === c);
@@ -358,7 +350,6 @@ function submitAssociation(auto = false) {
         round: gameState.currentRound
     });
     
-    // Show waiting state
     input.disabled = true;
     document.getElementById('write-waiting').classList.remove('hidden');
     
@@ -422,7 +413,6 @@ function startGuessPhase() {
         if (!options.includes(random)) options.push(random);
     }
     
-    // Shuffle options
     const shuffled = options.sort(() => 0.5 - Math.random());
     
     const container = document.getElementById('guess-options');
@@ -433,7 +423,6 @@ function startGuessPhase() {
         </button>
     `).join('');
     
-    // Start timer
     startTimer('guess', Math.floor(gameState.settings.timer * 0.7), () => {
         makeGuess(shuffled[0], toGuess.target, toGuess.player, true); // Auto-guess
     });
@@ -444,7 +433,6 @@ function makeGuess(guessedName, correctName, author, auto = false) {
     
     const correct = guessedName === correctName;
     
-    // Update button styles
     document.querySelectorAll('.guess-card').forEach(btn => {
         btn.disabled = true;
         if (btn.textContent.trim() === correctName) {
@@ -454,7 +442,6 @@ function makeGuess(guessedName, correctName, author, auto = false) {
         }
     });
     
-    // Save guess
     gameState.guesses.push({
         guesser: gameState.players[0],
         guessedPlayer: guessedName,
@@ -463,7 +450,6 @@ function makeGuess(guessedName, correctName, author, auto = false) {
         correct: correct
     });
     
-    // Update scores
     if (correct) {
         gameState.scores[gameState.players[0]] = (gameState.scores[gameState.players[0]] || 0) + 10;
     }
@@ -536,7 +522,6 @@ function showResults() {
         `;
     }).join('');
     
-    // Show appropriate button
     if (gameState.currentRound >= gameState.settings.rounds) {
         document.getElementById('next-round-btn').classList.add('hidden');
         document.getElementById('final-scores-btn').classList.remove('hidden');
@@ -586,7 +571,6 @@ function showFinalScores() {
         </div>
     `).join('');
     
-    // Add other players
     const others = Object.entries(gameState.scores)
         .sort((a, b) => b[1] - a[1])
         .slice(3);
@@ -658,7 +642,6 @@ function loadFromStorage() {
         gameState.gameCode = data.gameCode;
         gameState.isHost = data.isHost;
         
-        // Restore UI
         renderPlayers();
         if (gameState.gameCode) {
             showLobby();
